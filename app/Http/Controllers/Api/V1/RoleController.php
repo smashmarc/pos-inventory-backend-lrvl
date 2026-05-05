@@ -19,7 +19,10 @@ class RoleController extends Controller
     {
         $this->authorize('viewAny', Role::class);
 
-        $roles = $this->roleService->list(request()->integer('per_page', 15));
+        $roles = $this->roleService->list(
+            request()->integer('per_page', 15),
+            request()->string('search')->toString(),
+        );
 
         return RoleResource::collection($roles)
             ->additional(['status' => true, 'message' => ''])

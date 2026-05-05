@@ -7,9 +7,20 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class SupplierService
 {
-    public function list(int $perPage = 15): LengthAwarePaginator
+    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
     {
-        return Supplier::query()->latest()->paginate($perPage);
+        $search = trim($search);
+
+        return Supplier::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate($perPage);
     }
 
     public function create(array $data): Supplier

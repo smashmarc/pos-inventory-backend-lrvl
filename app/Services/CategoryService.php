@@ -7,9 +7,19 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class CategoryService
 {
-    public function list(int $perPage = 15): LengthAwarePaginator
+    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
     {
-        return Category::query()->latest()->paginate($perPage);
+        $search = trim($search);
+
+        return Category::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate($perPage);
     }
 
     public function create(array $data): Category

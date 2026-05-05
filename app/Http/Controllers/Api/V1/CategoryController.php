@@ -18,7 +18,10 @@ class CategoryController extends Controller
     {
         $this->authorize('viewAny', Category::class);
 
-        $categories = $this->categoryService->list(request()->integer('per_page', 15));
+        $categories = $this->categoryService->list(
+            request()->integer('per_page', 15),
+            request()->string('search')->toString(),
+        );
 
         return CategoryResource::collection($categories)
             ->additional(['status' => true, 'message' => ''])

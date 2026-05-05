@@ -19,7 +19,10 @@ class CustomerController extends Controller
     {
         $this->authorize('viewAny', Customer::class);
 
-        $customers = $this->customerService->list(request()->integer('per_page', 15));
+        $customers = $this->customerService->list(
+            request()->integer('per_page', 15),
+            request()->string('search')->toString(),
+        );
 
         return CustomerResource::collection($customers)
             ->additional(['status' => true, 'message' => ''])

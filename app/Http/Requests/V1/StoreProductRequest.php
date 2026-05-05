@@ -19,7 +19,9 @@ class StoreProductRequest extends FormRequest
             'unit' => ['sometimes', 'string', 'max:50'],
             'price' => ['required', 'numeric', 'min:0'],
             'reorder_point' => ['sometimes', 'integer', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
+            'is_active'     => ['sometimes', 'boolean'],
+            'has_lots'      => ['sometimes', 'boolean'],
+            'tracks_expiry' => ['sometimes', 'boolean'],
         ];
     }
 }

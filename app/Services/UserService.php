@@ -8,9 +8,20 @@ use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
-    public function list(int $perPage = 15): LengthAwarePaginator
+    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
     {
-        return User::query()->with('roles')->latest()->paginate($perPage);
+        $search = trim($search);
+
+        return User::query()
+            ->with('roles')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate($perPage);
     }
 
     public function create(array $data): User

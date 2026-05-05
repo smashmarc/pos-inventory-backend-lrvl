@@ -18,7 +18,10 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        $users = $this->userService->list(request()->integer('per_page', 15));
+        $users = $this->userService->list(
+            request()->integer('per_page', 15),
+            request()->string('search')->toString(),
+        );
 
         return UserResource::collection($users)
             ->additional(['status' => true, 'message' => ''])

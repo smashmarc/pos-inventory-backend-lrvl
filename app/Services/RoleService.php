@@ -8,10 +8,13 @@ use Spatie\Permission\Models\Role;
 
 class RoleService
 {
-    public function list(int $perPage = 15): LengthAwarePaginator
+    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
     {
+        $search = trim($search);
+
         return Role::query()
             ->withCount(['permissions', 'users'])
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
             ->orderBy('name')
             ->paginate($perPage);
     }

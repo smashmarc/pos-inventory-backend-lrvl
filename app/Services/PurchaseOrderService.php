@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\BusinessException;
+use App\Models\ProductLot;
 use App\Models\PurchaseOrder;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,10 +14,20 @@ class PurchaseOrderService
 {
     public function __construct(private StockService $stockService) {}
 
-    public function list(int $perPage = 15): LengthAwarePaginator
+    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
     {
+        $search = trim($search);
+
         return PurchaseOrder::query()
             ->with(['supplier', 'items.product'])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('po_number', 'like', "%{$search}%")
+                        ->orWhere('status', 'like', "%{$search}%")
+                        ->orWhereHas('supplier', fn ($sq) => $sq->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('items.product', fn ($pq) => $pq->where('name', 'like', "%{$search}%"));
+                });
+            })
             ->latest()
             ->paginate($perPage);
     }
@@ -156,6 +167,20 @@ class PurchaseOrderService
                         'reference_number' => $purchaseOrder->po_number,
                         'date'             => now()->toDateString(),
                     ], $user);
+
+                    $product = $poItem->product;
+                    if ($product->has_lots) {
+                        if (empty($entry['lot_number'])) {
+                            throw new BusinessException("Lot number is required for product \"{$product->name}\".");
+                        }
+                        ProductLot::updateOrCreate(
+                            ['product_id' => $product->id, 'lot_number' => $entry['lot_number']],
+                            [
+                                'expiry_date' => $entry['expiry_date'] ?? null,
+                                'quantity'    => DB::raw('quantity + ' . (int) $entry['received_quantity']),
+                            ]
+                        );
+                    }
                 }
             }
 

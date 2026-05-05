@@ -15,7 +15,9 @@ class AdjustStockRequest extends FormRequest
             'quantity' => ['required', 'integer', 'min:0'],
             'reason' => ['nullable', 'string', 'max:500'],
             'reference_number' => ['nullable', 'string', 'max:100'],
-            'date' => ['required', 'date_format:Y-m-d'],
+            'date'             => ['required', 'date_format:Y-m-d'],
+            'lot_number'       => ['nullable', 'string', 'max:100'],
+            'expiry_date'      => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 }

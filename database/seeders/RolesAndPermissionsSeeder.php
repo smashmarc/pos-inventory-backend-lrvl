@@ -97,6 +97,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'permission.create',
             'permission.update',
             'permission.delete',
+
+            // Product Lot
+            'product_lot.viewAny',
+            'product_lot.view',
+            'product_lot.create',
+            'product_lot.update',
+            'product_lot.delete',
         ];
 
         foreach ($permissions as $permission) {
@@ -120,6 +127,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'report.view', 'report.export',
             'transaction.viewAny', 'transaction.view', 'transaction.create', 'transaction.void',
             'customer.viewAny', 'customer.view', 'customer.create', 'customer.update', 'customer.delete',
+            'product_lot.viewAny', 'product_lot.view', 'product_lot.create', 'product_lot.update',
         ]);
 
         $staff = Role::firstOrCreate(['name' => RoleEnum::Staff->value]);

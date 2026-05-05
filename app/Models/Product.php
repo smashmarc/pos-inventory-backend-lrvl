@@ -24,15 +24,19 @@ class Product extends Model
         'reorder_point',
         'is_active',
         'type',
+        'has_lots',
+        'tracks_expiry',
     ];
 
     protected function casts(): array
     {
         return [
-            'price' => 'decimal:2',
+            'price'         => 'decimal:2',
             'reorder_point' => 'integer',
-            'is_active' => 'boolean',
-            'type' => 'string',
+            'is_active'     => 'boolean',
+            'type'          => 'string',
+            'has_lots'      => 'boolean',
+            'tracks_expiry' => 'boolean',
         ];
     }
 
@@ -59,5 +63,10 @@ class Product extends Model
     public function purchaseOrderItems(): HasMany
     {
         return $this->hasMany(PurchaseOrderItem::class);
+    }
+
+    public function lots(): HasMany
+    {
+        return $this->hasMany(ProductLot::class);
     }
 }

@@ -18,7 +18,10 @@ class SupplierController extends Controller
     {
         $this->authorize('viewAny', Supplier::class);
 
-        $suppliers = $this->supplierService->list(request()->integer('per_page', 15));
+        $suppliers = $this->supplierService->list(
+            request()->integer('per_page', 15),
+            request()->string('search')->toString(),
+        );
 
         return SupplierResource::collection($suppliers)
             ->additional(['status' => true, 'message' => ''])

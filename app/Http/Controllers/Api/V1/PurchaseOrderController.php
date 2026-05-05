@@ -22,7 +22,10 @@ class PurchaseOrderController extends Controller
     {
         $this->authorize('viewAny', PurchaseOrder::class);
 
-        $purchaseOrders = $this->purchaseOrderService->list(request()->integer('per_page', 15));
+        $purchaseOrders = $this->purchaseOrderService->list(
+            request()->integer('per_page', 15),
+            request()->string('search')->toString(),
+        );
 
         return PurchaseOrderResource::collection($purchaseOrders)
             ->additional(['status' => true, 'message' => ''])

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ProductLotController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\ProductController;
@@ -42,6 +43,9 @@ Route::prefix('v1')->group(function () {
         // Products
         Route::apiResource('products', ProductController::class);
 
+        // Product Lots
+        Route::apiResource('products/{product}/lots', ProductLotController::class)->except(['show']);
+
         // Stock (nested under products)
         Route::prefix('products/{product}')->group(function () {
             Route::get('stock', [StockController::class, 'show']);
@@ -70,6 +74,7 @@ Route::prefix('v1')->group(function () {
             Route::get('low-stock', 'lowStock');
             Route::get('stock-movements', 'stockMovements');
             Route::get('valuation', 'valuation');
+            Route::get('expiring-lots', 'expiringLots');
             Route::get('{report}/export', 'export');
         });
 

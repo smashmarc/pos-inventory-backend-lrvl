@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductLot;
 use App\Models\PurchaseOrder;
 use App\Models\Report;
 use App\Models\Stock;
@@ -12,6 +13,7 @@ use App\Models\Supplier;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Policies\CategoryPolicy;
+use App\Policies\ProductLotPolicy;
 use App\Policies\ProductPolicy;
 use App\Policies\PurchaseOrderPolicy;
 use App\Policies\ReportPolicy;
@@ -33,6 +35,7 @@ class AuthServiceProvider extends ServiceProvider
     {
         Gate::policy(Category::class, CategoryPolicy::class);
         Gate::policy(Product::class, ProductPolicy::class);
+        Gate::policy(ProductLot::class, ProductLotPolicy::class);
         Gate::policy(Supplier::class, SupplierPolicy::class);
         Gate::policy(Stock::class, StockPolicy::class);
         Gate::policy(StockMovement::class, StockMovementPolicy::class);

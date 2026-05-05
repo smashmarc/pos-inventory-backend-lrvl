@@ -16,7 +16,7 @@ class StockMovementController extends Controller
     {
         $this->authorize('viewAny', StockMovement::class);
 
-        $filters = request()->only(['type', 'product_id', 'date_from', 'date_to']);
+        $filters = request()->only(['search', 'type', 'product_id', 'date_from', 'date_to']);
         $movements = $this->stockMovementService->list($filters, request()->integer('per_page', 15));
 
         return StockMovementResource::collection($movements)

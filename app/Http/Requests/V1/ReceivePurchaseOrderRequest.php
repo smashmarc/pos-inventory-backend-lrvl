@@ -18,6 +18,8 @@ class ReceivePurchaseOrderRequest extends FormRequest
             'items.*.item_id'              => ['required', 'integer', 'exists:purchase_order_items,id'],
             'items.*.received_quantity'    => ['required', 'integer', 'min:1'],
             'items.*.discrepancy_notes'    => ['nullable', 'string', 'max:500'],
+            'items.*.lot_number'           => ['nullable', 'string', 'max:100'],
+            'items.*.expiry_date'          => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 }

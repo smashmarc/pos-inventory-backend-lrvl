@@ -7,9 +7,14 @@ use Spatie\Permission\Models\Permission;
 
 class PermissionService
 {
-    public function list(int $perPage = 50): LengthAwarePaginator
+    public function list(int $perPage = 50, string $search = ''): LengthAwarePaginator
     {
-        return Permission::query()->orderBy('name')->paginate($perPage);
+        $search = trim($search);
+
+        return Permission::query()
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->orderBy('name')
+            ->paginate($perPage);
     }
 
     public function all(): \Illuminate\Database\Eloquent\Collection

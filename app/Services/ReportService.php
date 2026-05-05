@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\Product;
+use App\Models\ProductLot;
 use App\Models\StockMovement;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as SupportCollection;
 
 class ReportService
 {
@@ -30,7 +32,7 @@ class ReportService
             ->paginate($perPage);
     }
 
-    public function valuation(): Collection
+    public function valuation(): SupportCollection
     {
         return Product::query()
             ->with(['stock', 'category'])
@@ -46,5 +48,16 @@ class ReportService
                 'quantity' => $product->stock?->quantity ?? 0,
                 'total_value' => round($product->price * ($product->stock?->quantity ?? 0), 2),
             ]);
+    }
+
+    public function expiringLots(int $days = 30): Collection
+    {
+        return ProductLot::query()
+            ->with('product')
+            ->whereHas('product', fn ($q) => $q->where('tracks_expiry', true))
+            ->where('quantity', '>', 0)
+            ->whereBetween('expiry_date', [today(), today()->addDays($days)])
+            ->orderBy('expiry_date')
+            ->get();
     }
 }

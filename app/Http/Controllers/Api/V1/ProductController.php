@@ -18,7 +18,10 @@ class ProductController extends Controller
     {
         $this->authorize('viewAny', Product::class);
 
-        $products = $this->productService->list(request()->integer('per_page', 15));
+        $products = $this->productService->list(
+            request()->integer('per_page', 15),
+            request()->string('search')->toString(),
+        );
 
         return ProductResource::collection($products)
             ->additional(['status' => true, 'message' => ''])
