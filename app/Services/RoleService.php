@@ -3,20 +3,19 @@
 namespace App\Services;
 
 use App\Exceptions\BusinessException;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\Permission\Models\Role;
 
-class RoleService
+class RoleService extends BaseService
 {
-    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
-    {
-        $search = trim($search);
+    protected array  $searchable       = ['name'];
+    protected array  $sortable         = ['name', 'created_at', 'updated_at'];
+    protected array  $defaultWithCount = ['permissions', 'users'];
+    protected string $defaultSort      = 'name';
+    protected string $defaultOrder     = 'asc';
 
-        return Role::query()
-            ->withCount(['permissions', 'users'])
-            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
-            ->orderBy('name')
-            ->paginate($perPage);
+    protected function model(): string
+    {
+        return Role::class;
     }
 
     public function find(Role $role): Role

@@ -5,27 +5,14 @@ namespace App\Services;
 use App\Models\Customer;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class CustomerService
+class CustomerService extends BaseService
 {
-    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
-    {
-        $search = trim($search);
+    protected array $searchable = ['name', 'email', 'phone'];
+    protected array $sortable   = ['name', 'email', 'created_at', 'updated_at'];
 
-        return Customer::query()
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%");
-                });
-            })
-            ->latest()
-            ->paginate($perPage);
-    }
-
-    public function get(Customer $customer): Customer
+    protected function model(): string
     {
-        return $customer;
+        return Customer::class;
     }
 
     public function create(array $data): Customer
@@ -36,7 +23,6 @@ class CustomerService
     public function update(Customer $customer, array $data): Customer
     {
         $customer->update($data);
-
         return $customer;
     }
 
@@ -47,6 +33,6 @@ class CustomerService
 
     public function transactions(Customer $customer, int $perPage = 15): LengthAwarePaginator
     {
-        return $customer->transactions()->with(['cashier', 'items'])->latest()->paginate($perPage);
+        return $this->paginateRelation($customer, 'transactions', $perPage, with: ['cashier', 'items']);
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\LogController;
 use App\Http\Controllers\Api\V1\ProductLotController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CustomerController;
@@ -93,5 +94,9 @@ Route::prefix('v1')->group(function () {
 
         // Permissions
         Route::apiResource('permissions', PermissionController::class);
+
+        // System log
+        Route::get('logs', [LogController::class, 'index']);
+        Route::delete('logs', [LogController::class, 'clear']);
     });
 });

@@ -11,6 +11,7 @@ use App\Models\Stock;
 use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\Transaction;
+use App\Enums\Role;
 use App\Models\User;
 use App\Policies\CategoryPolicy;
 use App\Policies\ProductLotPolicy;
@@ -33,6 +34,11 @@ class AuthServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // Admin bypasses every gate and policy check
+        Gate::before(function (User $user, string $ability): ?bool {
+            return $user->hasRole(Role::Admin->value) ? true : null;
+        });
+
         Gate::policy(Category::class, CategoryPolicy::class);
         Gate::policy(Product::class, ProductPolicy::class);
         Gate::policy(ProductLot::class, ProductLotPolicy::class);

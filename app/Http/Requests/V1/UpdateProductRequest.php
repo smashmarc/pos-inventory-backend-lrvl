@@ -24,6 +24,8 @@ class UpdateProductRequest extends FormRequest
             'is_active'     => ['sometimes', 'boolean'],
             'has_lots'      => ['sometimes', 'boolean'],
             'tracks_expiry' => ['sometimes', 'boolean'],
+            'image'         => ['nullable', 'image', 'max:2048'],
+            'remove_image'  => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\Role as RoleEnum;
+use App\Support\Abilities;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -14,97 +15,7 @@ class RolesAndPermissionsSeeder extends Seeder
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $permissions = [
-            // Category
-            'category.viewAny',
-            'category.view',
-            'category.create',
-            'category.update',
-            'category.delete',
-
-            // Product
-            'product.viewAny',
-            'product.view',
-            'product.create',
-            'product.update',
-            'product.delete',
-
-            // Supplier
-            'supplier.viewAny',
-            'supplier.view',
-            'supplier.create',
-            'supplier.update',
-            'supplier.delete',
-
-            // Stock
-            'stock.viewAny',
-            'stock.adjust',
-
-            // Stock Movement
-            'stock_movement.viewAny',
-            'stock_movement.view',
-
-            // Purchase Order
-            'purchase_order.viewAny',
-            'purchase_order.view',
-            'purchase_order.create',
-            'purchase_order.update',
-            'purchase_order.delete',
-            'purchase_order.submit',
-            'purchase_order.approve',
-            'purchase_order.send',
-            'purchase_order.cancel',
-            'purchase_order.confirm_supplier',
-            'purchase_order.receive',
-            'purchase_order.close',
-
-            // Transaction
-            'transaction.viewAny',
-            'transaction.view',
-            'transaction.create',
-            'transaction.void',
-
-            // Customer
-            'customer.viewAny',
-            'customer.view',
-            'customer.create',
-            'customer.update',
-            'customer.delete',
-
-            // Report
-            'report.view',
-            'report.export',
-
-            // User
-            'user.viewAny',
-            'user.view',
-            'user.create',
-            'user.update',
-            'user.delete',
-            'user.deactivate',
-
-            // Role management
-            'role.viewAny',
-            'role.view',
-            'role.create',
-            'role.update',
-            'role.delete',
-            'role.syncPermissions',
-
-            // Permission management
-            'permission.viewAny',
-            'permission.view',
-            'permission.create',
-            'permission.update',
-            'permission.delete',
-
-            // Product Lot
-            'product_lot.viewAny',
-            'product_lot.view',
-            'product_lot.create',
-            'product_lot.update',
-            'product_lot.delete',
-        ];
+        $permissions = Abilities::all();
 
         foreach ($permissions as $permission) {
             Permission::firstOrCreate(['name' => $permission]);
@@ -115,30 +26,30 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $manager = Role::firstOrCreate(['name' => RoleEnum::Manager->value]);
         $manager->syncPermissions([
-            'category.viewAny', 'category.view', 'category.create', 'category.update', 'category.delete',
-            'product.viewAny', 'product.view', 'product.create', 'product.update', 'product.delete',
-            'supplier.viewAny', 'supplier.view', 'supplier.create', 'supplier.update', 'supplier.delete',
-            'stock.viewAny', 'stock.adjust',
-            'stock_movement.viewAny', 'stock_movement.view',
-            'purchase_order.viewAny', 'purchase_order.view', 'purchase_order.create', 'purchase_order.update',
-            'purchase_order.submit', 'purchase_order.approve', 'purchase_order.send',
-            'purchase_order.cancel', 'purchase_order.confirm_supplier',
-            'purchase_order.receive', 'purchase_order.close',
-            'report.view', 'report.export',
-            'transaction.viewAny', 'transaction.view', 'transaction.create', 'transaction.void',
-            'customer.viewAny', 'customer.view', 'customer.create', 'customer.update', 'customer.delete',
-            'product_lot.viewAny', 'product_lot.view', 'product_lot.create', 'product_lot.update',
+            Abilities::CATEGORY_VIEW_ANY, Abilities::CATEGORY_VIEW, Abilities::CATEGORY_CREATE, Abilities::CATEGORY_UPDATE, Abilities::CATEGORY_DELETE,
+            Abilities::PRODUCT_VIEW_ANY, Abilities::PRODUCT_VIEW, Abilities::PRODUCT_CREATE, Abilities::PRODUCT_UPDATE, Abilities::PRODUCT_DELETE,
+            Abilities::SUPPLIER_VIEW_ANY, Abilities::SUPPLIER_VIEW, Abilities::SUPPLIER_CREATE, Abilities::SUPPLIER_UPDATE, Abilities::SUPPLIER_DELETE,
+            Abilities::STOCK_VIEW_ANY, Abilities::STOCK_ADJUST,
+            Abilities::STOCK_MOVEMENT_VIEW_ANY, Abilities::STOCK_MOVEMENT_VIEW,
+            Abilities::PURCHASE_ORDER_VIEW_ANY, Abilities::PURCHASE_ORDER_VIEW, Abilities::PURCHASE_ORDER_CREATE, Abilities::PURCHASE_ORDER_UPDATE,
+            Abilities::PURCHASE_ORDER_SUBMIT, Abilities::PURCHASE_ORDER_APPROVE, Abilities::PURCHASE_ORDER_SEND,
+            Abilities::PURCHASE_ORDER_CANCEL, Abilities::PURCHASE_ORDER_CONFIRM_SUPPLIER,
+            Abilities::PURCHASE_ORDER_RECEIVE, Abilities::PURCHASE_ORDER_CLOSE,
+            Abilities::REPORT_VIEW, Abilities::REPORT_EXPORT,
+            Abilities::TRANSACTION_VIEW_ANY, Abilities::TRANSACTION_VIEW, Abilities::TRANSACTION_CREATE, Abilities::TRANSACTION_VOID,
+            Abilities::CUSTOMER_VIEW_ANY, Abilities::CUSTOMER_VIEW, Abilities::CUSTOMER_CREATE, Abilities::CUSTOMER_UPDATE, Abilities::CUSTOMER_DELETE,
+            Abilities::PRODUCT_LOT_VIEW_ANY, Abilities::PRODUCT_LOT_VIEW, Abilities::PRODUCT_LOT_CREATE, Abilities::PRODUCT_LOT_UPDATE,
         ]);
 
         $staff = Role::firstOrCreate(['name' => RoleEnum::Staff->value]);
         $staff->syncPermissions([
-            'product.viewAny', 'product.view',
-            'supplier.viewAny', 'supplier.view',
-            'stock.viewAny', 'stock.adjust',
-            'stock_movement.viewAny', 'stock_movement.view',
-            'purchase_order.viewAny', 'purchase_order.view',
-            'transaction.viewAny', 'transaction.view', 'transaction.create',
-            'customer.viewAny', 'customer.view',
+            Abilities::PRODUCT_VIEW_ANY, Abilities::PRODUCT_VIEW,
+            Abilities::SUPPLIER_VIEW_ANY, Abilities::SUPPLIER_VIEW,
+            Abilities::STOCK_VIEW_ANY, Abilities::STOCK_ADJUST,
+            Abilities::STOCK_MOVEMENT_VIEW_ANY, Abilities::STOCK_MOVEMENT_VIEW,
+            Abilities::PURCHASE_ORDER_VIEW_ANY, Abilities::PURCHASE_ORDER_VIEW,
+            Abilities::TRANSACTION_VIEW_ANY, Abilities::TRANSACTION_VIEW, Abilities::TRANSACTION_CREATE,
+            Abilities::CUSTOMER_VIEW_ANY, Abilities::CUSTOMER_VIEW,
         ]);
     }
 }

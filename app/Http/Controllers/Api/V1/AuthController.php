@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -48,10 +49,14 @@ class AuthController extends Controller
 
     public function me(): JsonResponse
     {
+        /** @var User $user */
+        $user = auth()->user();
+        $user->load('roles', 'permissions');
+
         return response()->json([
             'status' => true,
             'message' => '',
-            'data' => auth()->user(),
+            'data' => new UserResource($user),
         ]);
     }
 

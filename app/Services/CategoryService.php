@@ -3,23 +3,15 @@
 namespace App\Services;
 
 use App\Models\Category;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-class CategoryService
+class CategoryService extends BaseService
 {
-    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
-    {
-        $search = trim($search);
+    protected array  $searchable = ['name', 'description'];
+    protected array  $sortable   = ['name', 'created_at', 'updated_at'];
 
-        return Category::query()
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%");
-                });
-            })
-            ->latest()
-            ->paginate($perPage);
+    protected function model(): string
+    {
+        return Category::class;
     }
 
     public function create(array $data): Category

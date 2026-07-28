@@ -27,9 +27,11 @@ class PermissionController extends Controller
                 ->response();
         }
 
-        $permissions = $this->permissionService->list(
-            request()->integer('per_page', 50),
-            request()->string('search')->toString(),
+        $permissions = $this->permissionService->paginate(
+            perPage: request()->integer('per_page', 50),
+            search:  request()->string('search')->toString(),
+            sort:    request()->string('sort')->toString() ?: null,
+            order:   request()->string('order', 'asc')->toString(),
         );
 
         return PermissionResource::collection($permissions)

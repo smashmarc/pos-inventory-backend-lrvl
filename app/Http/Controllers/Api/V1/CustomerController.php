@@ -19,9 +19,11 @@ class CustomerController extends Controller
     {
         $this->authorize('viewAny', Customer::class);
 
-        $customers = $this->customerService->list(
-            request()->integer('per_page', 15),
-            request()->string('search')->toString(),
+        $customers = $this->customerService->paginate(
+            perPage: request()->integer('per_page', 15),
+            search:  request()->string('search')->toString(),
+            sort:    request()->string('sort')->toString() ?: null,
+            order:   request()->string('order', 'desc')->toString(),
         );
 
         return CustomerResource::collection($customers)

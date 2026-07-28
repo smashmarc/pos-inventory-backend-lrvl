@@ -18,9 +18,11 @@ class SupplierController extends Controller
     {
         $this->authorize('viewAny', Supplier::class);
 
-        $suppliers = $this->supplierService->list(
-            request()->integer('per_page', 15),
-            request()->string('search')->toString(),
+        $suppliers = $this->supplierService->paginate(
+            perPage: request()->integer('per_page', 15),
+            search:  request()->string('search')->toString(),
+            sort:    request()->string('sort')->toString() ?: null,
+            order:   request()->string('order', 'desc')->toString(),
         );
 
         return SupplierResource::collection($suppliers)

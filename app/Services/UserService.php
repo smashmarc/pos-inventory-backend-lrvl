@@ -3,36 +3,28 @@
 namespace App\Services;
 
 use App\Models\User;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
 
-class UserService
+class UserService extends BaseService
 {
-    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
-    {
-        $search = trim($search);
+    protected array  $searchable  = ['name', 'email'];
+    protected array  $sortable    = ['name', 'email', 'created_at', 'updated_at'];
+    protected array  $defaultWith = ['roles'];
 
-        return User::query()
-            ->with('roles')
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            })
-            ->latest()
-            ->paginate($perPage);
+    protected function model(): string
+    {
+        return User::class;
     }
 
     public function create(array $data): User
     {
         $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
+            'name'     => $data['name'],
+            'email'    => $data['email'],
             'password' => Hash::make($data['password']),
         ]);
 
-        $user->assignRole($data['role']);
+        $user->assignRole($data['roles']);
 
         return $user->load('roles');
     }
@@ -40,13 +32,13 @@ class UserService
     public function update(User $user, array $data): User
     {
         $user->update(array_filter([
-            'name' => $data['name'] ?? null,
-            'email' => $data['email'] ?? null,
+            'name'     => $data['name'] ?? null,
+            'email'    => $data['email'] ?? null,
             'password' => isset($data['password']) ? Hash::make($data['password']) : null,
         ]));
 
-        if (isset($data['role']) && $user->id !== auth()->id()) {
-            $user->syncRoles([$data['role']]);
+        if (isset($data['roles']) && $user->id !== auth()->user()?->getKey()) {
+            $user->syncRoles($data['roles']);
         }
 
         return $user->fresh('roles');

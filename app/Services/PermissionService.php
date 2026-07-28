@@ -2,22 +2,22 @@
 
 namespace App\Services;
 
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Spatie\Permission\Models\Permission;
 
-class PermissionService
+class PermissionService extends BaseService
 {
-    public function list(int $perPage = 50, string $search = ''): LengthAwarePaginator
-    {
-        $search = trim($search);
+    protected array  $searchable   = ['name'];
+    protected array  $sortable     = ['name', 'created_at', 'updated_at'];
+    protected string $defaultSort  = 'name';
+    protected string $defaultOrder = 'asc';
 
-        return Permission::query()
-            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
-            ->orderBy('name')
-            ->paginate($perPage);
+    protected function model(): string
+    {
+        return Permission::class;
     }
 
-    public function all(): \Illuminate\Database\Eloquent\Collection
+    public function all(): Collection
     {
         return Permission::query()->orderBy('name')->get();
     }

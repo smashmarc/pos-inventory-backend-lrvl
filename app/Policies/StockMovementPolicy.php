@@ -4,17 +4,18 @@ namespace App\Policies;
 
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\Abilities;
 
 class StockMovementPolicy extends Policy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can('stock_movement.viewAny');
+        return $user->can(Abilities::STOCK_MOVEMENT_VIEW_ANY);
     }
 
     public function view(User $user, StockMovement $stockMovement): bool
     {
-        return $user->can('stock_movement.view');
+        return $user->can(Abilities::STOCK_MOVEMENT_VIEW);
     }
 
     public function create(User $user): bool

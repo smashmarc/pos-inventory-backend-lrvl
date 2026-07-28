@@ -6,30 +6,20 @@ use App\Exceptions\BusinessException;
 use App\Models\ProductLot;
 use App\Models\PurchaseOrder;
 use App\Models\User;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
-class PurchaseOrderService
+class PurchaseOrderService extends BaseService
 {
+    protected array $searchable  = ['po_number', 'status', 'supplier.name', 'items.product.name'];
+    protected array $sortable    = ['po_number', 'created_at', 'updated_at'];
+    protected array $defaultWith = ['supplier', 'items.product'];
+
     public function __construct(private StockService $stockService) {}
 
-    public function list(int $perPage = 15, string $search = ''): LengthAwarePaginator
+    protected function model(): string
     {
-        $search = trim($search);
-
-        return PurchaseOrder::query()
-            ->with(['supplier', 'items.product'])
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('po_number', 'like', "%{$search}%")
-                        ->orWhere('status', 'like', "%{$search}%")
-                        ->orWhereHas('supplier', fn ($sq) => $sq->where('name', 'like', "%{$search}%"))
-                        ->orWhereHas('items.product', fn ($pq) => $pq->where('name', 'like', "%{$search}%"));
-                });
-            })
-            ->latest()
-            ->paginate($perPage);
+        return PurchaseOrder::class;
     }
 
     public function create(array $data): PurchaseOrder

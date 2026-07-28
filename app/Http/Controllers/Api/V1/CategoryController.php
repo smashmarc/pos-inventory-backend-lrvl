@@ -18,9 +18,11 @@ class CategoryController extends Controller
     {
         $this->authorize('viewAny', Category::class);
 
-        $categories = $this->categoryService->list(
-            request()->integer('per_page', 15),
-            request()->string('search')->toString(),
+        $categories = $this->categoryService->paginate(
+            perPage: request()->integer('per_page', 15),
+            search:  request()->string('search')->toString(),
+            sort:    request()->string('sort')->toString() ?: null,
+            order:   request()->string('order', 'desc')->toString(),
         );
 
         return CategoryResource::collection($categories)

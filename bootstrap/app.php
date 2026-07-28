@@ -51,16 +51,8 @@ return Application::configure(basePath: dirname(__DIR__))
             if (! $request->expectsJson()) {
                 return null;
             }
-              Log::warning('Exception caught', [
-        'type'    => $e::class,
-        'message' => $e->getMessage(),
-        'file'    => $e->getFile(),
-        'line'    => $e->getLine(),
-        'url'     => $request->fullUrl(),
-        'method'  => $request->method(),
-    ]);
 
-            $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+            $status  = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
             $message = $status < 500 ? $e->getMessage() : 'Server error. Please try again later.';
 
             if ($status >= 500) {
@@ -68,6 +60,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     'exception' => $e::class,
                     'file'      => $e->getFile(),
                     'line'      => $e->getLine(),
+                    'trace'     => $e->getTraceAsString(),
                     'url'       => $request->fullUrl(),
                     'method'    => $request->method(),
                 ]);

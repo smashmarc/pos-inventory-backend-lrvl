@@ -17,10 +17,14 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             AdminSeeder::class,
+            UserSeeder::class,
             CategorySeeder::class,
             SupplierSeeder::class,
-            ProductSeeder::class,  // depends on Category + Supplier
+            ProductSeeder::class,        // depends on Category + Supplier
             CustomerSeeder::class,
+            ProductLotSeeder::class,     // depends on Product
+            PurchaseOrderSeeder::class,  // depends on Supplier + Product
+            TransactionSeeder::class,    // depends on User + Customer + Product
         ]);
     }
 }

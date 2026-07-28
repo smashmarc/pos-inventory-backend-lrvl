@@ -18,9 +18,11 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        $users = $this->userService->list(
-            request()->integer('per_page', 15),
-            request()->string('search')->toString(),
+        $users = $this->userService->paginate(
+            perPage: request()->integer('per_page', 15),
+            search:  request()->string('search')->toString(),
+            sort:    request()->string('sort')->toString() ?: null,
+            order:   request()->string('order', 'desc')->toString(),
         );
 
         return UserResource::collection($users)

@@ -26,6 +26,7 @@ class Product extends Model
         'type',
         'has_lots',
         'tracks_expiry',
+        'image',
     ];
 
     protected function casts(): array

@@ -18,8 +18,13 @@ class TransactionController extends Controller
     {
         $this->authorize('viewAny', Transaction::class);
 
-        $filters = request()->only(['search', 'status', 'payment_method', 'date_from', 'date_to', 'customer_id']);
-        $transactions = $this->transactionService->list(request()->integer('per_page', 15), $filters);
+        $transactions = $this->transactionService->paginate(
+            perPage: request()->integer('per_page', 15),
+            search:  request()->string('search')->toString(),
+            filters: request()->only(['status', 'payment_method', 'date_from', 'date_to', 'customer_id']),
+            sort:    request()->string('sort')->toString() ?: null,
+            order:   request()->string('order', 'desc')->toString(),
+        );
 
         return TransactionResource::collection($transactions)
             ->additional(['status' => true, 'message' => ''])
